@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free invoice template for tutors and teachers | AIkorp Invoice</title>
+<meta name="description" content="Bill monthly tuition or per-session classes. Set the quantity to the number of sessions.">
+<link rel="canonical" href="https://aikorp.in/invoice/invoice-for-tutors.html">
+<meta property="og:title" content="Free invoice template for tutors and teachers | AIkorp Invoice"><meta property="og:description" content="Bill monthly tuition or per-session classes. Set the quantity to the number of sessions."><meta property="og:type" content="website"><meta property="og:url" content="https://aikorp.in/invoice/invoice-for-tutors.html"><meta property="og:site_name" content="AIkorp">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/invoice/style.css">
+<!-- AdSense: after approval, paste your script tag here -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "AIkorp Invoice", "url": "https://aikorp.in/invoice/invoice-for-tutors.html", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "publisher": {"@type": "Organization", "name": "AIkorp", "url": "https://aikorp.in"}}</script>
+</head><body>
+<header class="top"><div class="brand"><a href="/invoice/">AI<span>korp</span> Invoice</a></div>
+<nav class="nav"><a href="/invoice/">Invoice generator</a><a href="/invoice/about.html">About</a><a href="/invoice/privacy.html">Privacy</a><a href="/invoice/terms.html">Terms</a></nav></header>
+<section class="hero"><h1>Free invoice template for tutors and teachers</h1><p>Bill monthly tuition or per-session classes. Set the quantity to the number of sessions.</p><div class="niches"><a href="/invoice/invoice-for-designers.html">Designers</a><a href="/invoice/invoice-for-consultants.html">Consultants</a><a href="/invoice/invoice-for-developers.html">Developers</a><a href="/invoice/invoice-for-photographers.html">Photographers</a><a href="/invoice/invoice-for-tutors.html">Tutors</a></div></section><main class="wrap">
+  <div class="ad ad-banner" id="adTop"><b>Ad slot 728×90</b><span>Paste your ad network code in the ADS settings at the top of the script to fill this.</span></div>
+
+
+<div class="grid">
+  <section aria-label="Invoice editor">
+    <div class="panel">
+      <h2>Your details</h2>
+      <div class="row"><div><label for="fromName">Business or name</label><input id="fromName" value="Priya Nair Design Studio"></div>
+      <div><label for="fromEmail">Email</label><input id="fromEmail" value="hello@priyanair.example"></div></div>
+      <div class="row one"><div><label for="fromAddr">Address</label><textarea id="fromAddr" rows="2">14 Lake View Road, Pune 411001</textarea></div></div>
+    </div>
+    <div class="panel">
+      <h2>Bill to</h2>
+      <div class="row"><div><label for="toName">Client</label><input id="toName" value="Greenleaf Organics Pvt Ltd"></div>
+      <div><label for="toEmail">Client email</label><input id="toEmail" value="accounts@greenleaf.example"></div></div>
+    </div>
+    <div class="panel">
+      <h2>Invoice</h2>
+      <div class="row"><div><label for="invNo">Invoice number</label><input id="invNo" value="INV-0001"></div>
+      <div><label for="cur">Currency</label><select id="cur"><option value="INR">INR ₹</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="AUD">AUD $</option></select></div></div>
+      <div class="row"><div><label for="issue">Issue date</label><input id="issue" type="date"></div>
+      <div><label for="due">Due date</label><input id="due" type="date"></div></div>
+      <div class="heads"><span>Description</span><span>Qty</span><span>Rate</span><span></span></div>
+      <div id="items"></div>
+      <button class="btn ghost" id="addItem" type="button">+ Add line</button>
+      <div class="row" style="margin-top:14px"><div><label for="tax">Tax %</label><input id="tax" type="number" min="0" step="0.5" value="18"></div>
+      <div><label for="disc">Discount %</label><input id="disc" type="number" min="0" step="0.5" value="0"></div></div>
+      <div class="row one"><div><label for="notes">Notes and payment terms</label><textarea id="notes" rows="3">Payment by bank transfer or UPI within 14 days. Late payments may incur a 2% monthly fee.</textarea></div></div>
+    </div>
+  </section>
+
+
+  <section aria-label="Live invoice preview">
+    <div class="paper" id="paper" aria-live="polite">
+      <div class="p-head">
+        <h1 class="p-title">INVOICE</h1>
+        <div class="p-meta"><div id="pNo"></div><div id="pIssue"></div><div id="pDue"></div></div>
+      </div>
+      <div class="p-cols">
+        <div><h3>From</h3><p id="pFrom"></p></div>
+        <div><h3>Bill to</h3><p id="pTo"></p></div>
+      </div>
+      <div class="tbl"><table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody id="pRows"></tbody></table></div>
+      <div class="totals" id="pTotals"></div>
+      <div class="p-notes" id="pNotes"></div>
+      <div class="foot">Made with AIkorp Invoice</div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="copyBtn" type="button">Copy invoice as text</button>
+      <button class="btn ghost" id="resetBtn" type="button">Start a new invoice</button>
+      <span class="toast" id="toast" role="status"></span>
+    </div>
+  </section>
+</div>
+
+
+<section class="aff" aria-label="Recommended tools">
+  <h2>Tools freelancers use to get paid</h2>
+  <p class="sub">Example placements. Replace each link with your own affiliate link in the AFFILIATES list at the top of the script.</p>
+  <div class="cards" id="cards"></div>
+  <p class="disc">Some links are affiliate links. We may earn a commission at no cost to you.</p>
+</section>
+<div class="ad" id="adBottom"><b>Ad slot 300×250</b><span>Second ad placement, shown after the invoice is copied.</span></div>
+
+
+</main><script>window.PRESET={"items": [{"d": "One-to-one tuition session", "q": 8, "r": 1200}, {"d": "Study material", "q": 1, "r": 800}]};</script><script src="/invoice/app.js"></script><footer class="site-foot"><span>© 2026 AIkorp. All rights reserved.</span><span><a href="/invoice/privacy.html">Privacy</a> · <a href="/invoice/terms.html">Terms</a> · <a href="/invoice/about.html">About</a></span></footer></body></html>
