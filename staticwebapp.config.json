@@ -1,0 +1,24 @@
+{
+  "platform": { "apiRuntime": "node:22" },
+  "routes": [
+    { "route": "/api/contact", "methods": ["POST"], "allowedRoles": ["anonymous"] },
+    { "route": "/assets/fonts/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "route": "/invoice/*", "headers": { "content-security-policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src https://fonts.gstatic.com; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } },
+    { "route": "/cases", "redirect": "/services", "statusCode": 301 },
+    { "route": "/cases.html", "redirect": "/services", "statusCode": 301 },
+    { "route": "/blog", "redirect": "/automation", "statusCode": 301 },
+    { "route": "/blog.html", "redirect": "/automation", "statusCode": 301 },
+    { "route": "/.auth/login/github", "statusCode": 404 },
+    { "route": "/.auth/login/aad", "statusCode": 404 }
+  ],
+  "responseOverrides": { "404": { "rewrite": "/404.html", "statusCode": 404 } },
+  "globalHeaders": {
+    "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "strict-transport-security": "max-age=31536000",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()"
+  },
+  "mimeTypes": { ".woff2": "font/woff2", ".txt": "text/plain" }
+}

@@ -1,0 +1,40 @@
+name: Deploy
+on:
+  push: { branches: [main] }
+  pull_request: { types: [opened, synchronize, reopened, closed], branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pull-requests: write }
+concurrency: { group: "site-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  deploy:
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    env: { TOKEN: "${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GRAY_BAY_01DE26610 }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm test
+        working-directory: api
+      - run: node build.mjs
+      - name: Check for the Azure key
+        if: env.TOKEN == ''
+        run: echo "::warning::Built and tested, but not deployed. The Azure deployment key is missing from the repository secrets."
+      - uses: Azure/static-web-apps-deploy@v1
+        if: env.TOKEN != ''
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GRAY_BAY_01DE26610 }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: dist
+          api_location: api
+          output_location: ""
+          skip_app_build: true
+  close:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    env: { TOKEN: "${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GRAY_BAY_01DE26610 }}" }
+    steps:
+      - uses: Azure/static-web-apps-deploy@v1
+        if: env.TOKEN != ''
+        with: { azure_static_web_apps_api_token: "${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GRAY_BAY_01DE26610 }}", action: close }
