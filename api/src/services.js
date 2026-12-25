@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const { TableClient } = require('@azure/data-tables');
+const nodemailer = require('nodemailer');
 
 async function save(enquiry) {
   const conn = process.env.LEADS_STORAGE;
@@ -10,8 +11,23 @@ async function save(enquiry) {
   await table.createEntity({ partitionKey: enquiry.receivedAt.slice(0, 7), rowKey, ...enquiry, status: 'new' });
 }
 
-// Sends through your own Microsoft 365 mailbox with Microsoft Graph. Returns false when it is not set up yet.
-async function notify(e) {
+const subject = e => `Website enquiry: ${e.company || e.name}`;
+const text = e => [`Name: ${e.name}`, `Email: ${e.email}`, `Phone: ${e.phone || '-'}`, `Company: ${e.company || '-'}`, `People: ${e.size || '-'}`, `About: ${e.topic || '-'}`, `Received: ${e.receivedAt}`, '', e.message].join('\n');
+
+// Sends each enquiry by email. Returns false when no mailbox is set up yet.
+const notify = e => (process.env.SMTP_PASSWORD ? viaSmtp(e) : viaGraph(e));
+
+// Any mailbox with SMTP over TLS, such as GoDaddy Professional Email.
+async function viaSmtp(e, make = nodemailer.createTransport) {
+  const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASSWORD: pass, MAIL_TO: to } = process.env;
+  if (!host || !user) throw new Error('SMTP_HOST or SMTP_USER is not set');
+  const mail = make({ host, port: 465, secure: true, auth: { user, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
+  await mail.sendMail({ from: { name: 'AIKorp website', address: user }, to: to || user, replyTo: { name: e.name, address: e.email }, subject: subject(e), text: text(e) });
+  return true;
+}
+
+// Your own Microsoft 365 mailbox, through Microsoft Graph.
+async function viaGraph(e) {
   const { MAIL_TENANT_ID: tenant, MAIL_CLIENT_ID: id, MAIL_CLIENT_SECRET: secret, MAIL_FROM: from, MAIL_TO: to } = process.env;
   if (!tenant || !id || !secret || !from) return false;
   const signal = AbortSignal.timeout(15000);
@@ -21,12 +37,11 @@ async function notify(e) {
   });
   if (!auth.ok) throw new Error(`Sign-in to Graph failed (${auth.status})`);
   const { access_token } = await auth.json();
-  const lines = [`Name: ${e.name}`, `Email: ${e.email}`, `Phone: ${e.phone || '-'}`, `Company: ${e.company || '-'}`, `People: ${e.size || '-'}`, `About: ${e.topic || '-'}`, `Received: ${e.receivedAt}`, '', e.message];
   const res = await fetch(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(from)}/sendMail`, {
     method: 'POST', signal, headers: { authorization: `Bearer ${access_token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ saveToSentItems: false, message: {
-      subject: `Website enquiry: ${e.company || e.name}`,
-      body: { contentType: 'Text', content: lines.join('\n') },
+      subject: subject(e),
+      body: { contentType: 'Text', content: text(e) },
       toRecipients: [{ emailAddress: { address: to || from } }],
       replyTo: [{ emailAddress: { address: e.email, name: e.name } }],
     } }),
@@ -34,4 +49,4 @@ async function notify(e) {
   if (!res.ok) throw new Error(`Graph sendMail failed (${res.status})`);
   return true;
 }
-module.exports = { save, notify };
+module.exports = { save, notify, viaSmtp };

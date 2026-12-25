@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "main": "src/index.js",
-  "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test" },
-  "dependencies": { "@azure/data-tables": "^13.3.2", "@azure/functions": "^4.17.1" }
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.2",
+    "@azure/functions": "^4.17.1",
+    "nodemailer": "^11.2.0"
+  }
 }
