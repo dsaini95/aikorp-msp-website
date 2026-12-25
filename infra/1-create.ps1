@@ -1,4 +1,4 @@
-<# Run once in Azure Cloud Shell (PowerShell), after gh auth login. Creates the website and its enquiry
+<# Run once in Azure Cloud Shell (PowerShell). Creates the website and its enquiry
    storage, connects the contact form, and gives GitHub the deployment key. Safe to run again. #>
 param(
   [string]$Repo = 'dsaini95/aikorp-msp-website',
@@ -21,17 +21,15 @@ Assert-Ok 'Reading the storage key'
 az staticwebapp appsettings set -n $site -g $ResourceGroup --setting-names "LEADS_STORAGE=$conn" -o none
 Assert-Ok 'Connecting the contact form'
 
-$token = az staticwebapp secrets list -n $site -g $ResourceGroup --query properties.apiKey -o tsv
-Assert-Ok 'Reading the deployment key'
-$sent = $false
-if (Get-Command gh -ErrorAction SilentlyContinue) {
+# The deployment key goes straight from Azure to GitHub and is never shown.
+gh auth status --hostname github.com *> $null
+if ($LASTEXITCODE) {
+  Write-Host 'Azure is ready. GitHub still needs the deployment key: run "gh auth login", then run this script again.'
+} else {
+  $token = az staticwebapp secrets list -n $site -g $ResourceGroup --query properties.apiKey -o tsv
+  Assert-Ok 'Reading the deployment key'
   $token | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN -R $Repo
-  $sent = $LASTEXITCODE -eq 0
-}
-if ($sent) { Write-Host 'The deployment key is saved in GitHub.' }
-else {
-  Write-Host "Save this key as a secret named AZURE_STATIC_WEB_APPS_API_TOKEN. Do not share it with anyone."
-  Write-Host "https://github.com/$Repo/settings/secrets/actions/new"
-  Write-Host $token
+  Assert-Ok 'Saving the deployment key in GitHub'
+  Write-Host 'The deployment key is saved in GitHub.'
 }
 Write-Host "Azure address of the site: $($out.siteHost.value)"
