@@ -11,21 +11,20 @@ The site for aikorp.in. Plain HTML, CSS and JavaScript, built by one script with
 
 Azure Communication Services is not used for mail: Microsoft is retiring it and closed it to new customers in October 2026.
 
-## Deploy
+## Set up Azure once
 
-Each push to `main` is tested, built and deployed to the existing Static Web App. Each pull request gets its own preview address. The deployment key is the repository secret that Azure created.
-
-## Connect the contact form
-
-The form cannot save messages until this is done. Visitors see an error with the support address instead.
-
-1. Open [Azure Cloud Shell](https://shell.azure.com) and choose PowerShell:
+1. Open [Azure Cloud Shell](https://shell.azure.com), choose PowerShell and run:
    ```powershell
-   git clone https://github.com/dsaini95/aikorp-msp-website; cd aikorp-msp-website
-   ./infra/1-form.ps1
+   gh auth login
+   gh repo clone dsaini95/aikorp-msp-website site -- -b new-website; cd site
+   ./infra/1-create.ps1
    ```
-2. Send a test message from the site, then check the `enquiries` table (Storage browser in the portal).
-3. Optional: run `./infra/2-mail.ps1` to get each enquiry by email. Until then, enquiries are only in the table.
+   After the branch is merged, leave out `-- -b new-website`.
+2. In your domain's DNS, point the `www` CNAME to the Azure address the script prints. Then in the Azure portal open `swa-aikorp-web`, choose Custom domains and add `www.aikorp.in`. Azure issues the certificate.
+3. Send a test message from the site, then check the `enquiries` table (Storage browser in the portal).
+4. Optional: run `./infra/2-mail.ps1` to get each enquiry by email. Until then, enquiries are only in the table.
+
+After that, each push to `main` is tested and deployed, and each pull request gets its own preview address.
 
 ## Change something
 
