@@ -10,7 +10,10 @@ export default {
   hours: 'Monday to Saturday, 9 am to 7 pm IST',
   years: 8,
   legalName: 'AIKorp',
-  updated: '25 December 2026',
+  updated: '28 December 2026',
+  // Deletion check: the Application (client) ID that infra/4-deletion-check.ps1 prints. It is not a secret.
+  // While it is empty, the page shows the sample and reads CSV files, and the sign-in button stays hidden.
+  deletionAppId: '',
   // Per user, per month. Rupee prices are before 18% GST.
   plans: [
     { n: 'Essentials', inr: 799, usd: 9, for: 'For small teams that need reliable support and the basics done right.', items: ['Helpdesk in business hours', 'Microsoft 365 admin and licence management', 'Onboarding and offboarding', 'MFA and security baseline', 'Monthly health report'] },

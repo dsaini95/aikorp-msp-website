@@ -31,9 +31,19 @@ After that, each push to `main` is tested and deployed, and each pull request ge
 - Services, questions, FAQ, scripts: `src/data.mjs`
 - Offer pages: `src/offers.mjs`
 - Invoice tool: `static/invoice/`, copied as it is
+- Deletion check: `src/deletion-rules.mjs` (date rules, tested in `test/`) and `src/deletion.js` (the page)
 - Page text: `src/pages.mjs`. Look: `src/site.css`. The tenant map, icons and self-check dial: `src/map.mjs`
 
 Run `node build.mjs` and look in `dist/`. `node build.mjs --preview` makes a single page with every view.
+
+## Deletion check sign-in
+
+`/deletion-check` runs in the visitor's browser and talks to Microsoft Graph directly. No tenant data reaches this site.
+
+1. In Azure Cloud Shell run `./infra/4-deletion-check.ps1`. It registers a multi-tenant app with two read-only permissions and prints its ID.
+2. Put the ID in `src/config.mjs` as `deletionAppId`. Until then the sign-in button is hidden, and the sample and the CSV check still work.
+
+Microsoft's sign-in library (MSAL 4.30.0, MIT licence) is in `static/assets/vendor/`. To update it, copy `lib/msal-browser.min.js` from the npm package and change the name in `build.mjs`.
 
 ## Look after it
 

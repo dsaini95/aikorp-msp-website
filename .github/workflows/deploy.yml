@@ -16,6 +16,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci && npm test
         working-directory: api
+      - run: node --test test/*.test.mjs
       - run: node build.mjs
       - name: Check for the Azure key
         if: env.TOKEN == ''
