@@ -31,7 +31,7 @@ After that, each push to `main` is tested and deployed, and each pull request ge
 - Services, questions, FAQ, scripts: `src/data.mjs`
 - Offer pages: `src/offers.mjs`
 - Invoice tool: `static/invoice/`, copied as it is
-- Page text: `src/pages.mjs`. Look: `src/site.css`. The building: `src/building.mjs`
+- Page text: `src/pages.mjs`. Look: `src/site.css`. The tenant map, icons and self-check dial: `src/map.mjs`
 
 Run `node build.mjs` and look in `dist/`. `node build.mjs --preview` makes a single page with every view.
 

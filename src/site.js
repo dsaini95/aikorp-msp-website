@@ -21,12 +21,27 @@ if(preview){
  addEventListener('hashchange',()=>show());addEventListener('DOMContentLoaded',()=>show(true));
 }
 
-// hero building
-$$('.bldg.live').forEach(b=>{const cap=$('[data-caption]');
- const pick=g=>{const k=g.dataset.room,[n,s]=D.svc[k];$$('.room',b).forEach(x=>x.setAttribute('aria-pressed',x===g));
-  const t=document.createElement('b'),p=document.createElement('p'),a=document.createElement('a');t.textContent=`${D.names[k]}: ${n.toLowerCase()}`;p.textContent=s;a.href=link('/services#svc-'+k);a.textContent='What we do here';cap.replaceChildren(t,p,a)};
- $$('.room',b).forEach(g=>{g.addEventListener('click',()=>pick(g));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g)}})});
- pick($('[data-room=exchange]',b))});
+// tenant map: plays a run across the services, or shows one service
+$$('[data-map]').forEach(m=>{
+ const screen=$('[data-screen]',m),pause=$('[data-pause]',m),tabs=$$('[data-run-tab]',m),nodes=$$('.node',m);
+ const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+ let run=tabs[0].dataset.runTab,i=0,playing=!calm,seen=true,timer;
+ const light=(on,did=[])=>{nodes.forEach(n=>{n.classList.toggle('on',n.dataset.node===on);n.classList.toggle('did',did.includes(n.dataset.node))});
+  $$('[data-wire]',m).forEach(w=>w.classList.toggle('on',w.dataset.wire===on))};
+ const label=()=>{pause.textContent=playing?'Pause':'Play'};
+ const draw=()=>{const s=D.runs[run],ol=document.createElement('ol');
+  s.forEach(([t],n)=>ol.append(el('li',t,n<i?'did':n===i?'on':'')));
+  screen.replaceChildren(ol,el('p',s[i][1],'now'));light(s[i][2],s.slice(0,i).map(x=>x[2]))};
+ const tick=()=>{clearTimeout(timer);if(!playing||!seen)return;timer=setTimeout(()=>{i=(i+1)%D.runs[run].length;draw();tick()},i===D.runs[run].length-1?4200:2300)};
+ const start=k=>{run=k;i=0;tabs.forEach(t=>t.setAttribute('aria-pressed',t.dataset.runTab===k));nodes.forEach(n=>n.removeAttribute('aria-current'));draw();label();tick()};
+ tabs.forEach(t=>t.addEventListener('click',()=>{playing=!calm;start(t.dataset.runTab)}));
+ pause.hidden=false;pause.addEventListener('click',()=>{playing=!playing;if(playing&&!$('ol',screen))return start(run);label();tick()});
+ nodes.forEach(n=>n.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();playing=false;clearTimeout(timer);label();
+  const k=n.dataset.node,[name,text,prod]=D.svc[k],box=document.createElement('div'),a=el('a','What we do here');a.href=link('/services#svc-'+k);box.className='detail';box.setAttribute('role','status');
+  box.append($('.icon',n).cloneNode(true),el('b',name),el('span',prod),el('p',text),a);screen.replaceChildren(box);
+  tabs.forEach(t=>t.setAttribute('aria-pressed',false));nodes.forEach(x=>x===n?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));light(k)}));
+ if('IntersectionObserver' in window)new IntersectionObserver(([x])=>{seen=x.isIntersecting;tick()}).observe(m);
+ start(run)});
 
 // workflow player
 $$('[data-demo]').forEach(d=>{const st=$('[data-status]',d),idle=st.textContent;let timer;
@@ -52,11 +67,11 @@ if(check){const keys=$$('[data-q]',check).map(f=>f.dataset.q), board=$('.board')
  const saved=store.get(KEY)||{};keys.forEach(k=>{if(k in saved){const i=document.getElementById(`q-${k}-${saved[k]}`);if(i)i.checked=true}});
  const draw=()=>{const a={};keys.forEach(k=>{const i=$(`[name="q-${k}"]:checked`,check);if(i)a[k]=+i.value});
   const n=Object.keys(a).length, s=keys.reduce((t,k)=>t+(a[k]||0)*5,0);n?store.set(KEY,a):store.del(KEY);
-  $$('.room',board).forEach(g=>{const v=a[g.dataset.room];g.classList.toggle('off',!v);g.classList.toggle('half',v===1)});
-  const line=$('[data-score-line]'),b=document.createElement('b');b.textContent=s;line.replaceChildren(b,n===10?' of 100':` of 100, with ${10-n} ${n===9?'question':'questions'} to go`);
+  $$('[data-seg]',board).forEach(g=>{const v=a[g.dataset.seg];g.classList.toggle('lit',v===2);g.classList.toggle('half',v===1);g.classList.toggle('off',v===0)});
+  const line=$('[data-score-line]'),b=document.createElement('b');b.textContent=s;line.replaceChildren(b,n===10?' of 100':` of 100, ${10-n} ${n===9?'question':'questions'} to go`);
   const weak=keys.filter(k=>k in a&&a[k]<2).sort((x,y)=>a[x]-a[y]);
-  $('[data-res-title]').textContent=!n?'Your list of fixes':weak.length?`${weak.length} ${weak.length===1?'room needs':'rooms need'} work`:n===10?'Every room is lit':'Nothing to fix so far';
-  $('[data-res-sub]').textContent=!n?'Answer a question above and its first fix appears here. The full list comes from our free health check.':weak.length?'Darkest rooms first. These are starting points, based only on your answers.':n===10?'By your own answers you are in good shape. A second pair of eyes can still confirm it.':'Keep going to see the rest.';
+  $('[data-res-title]').textContent=!n?'Your list of fixes':weak.length?`${weak.length} ${weak.length===1?'area needs':'areas need'} work`:n===10?'Nothing on your list':'Nothing to fix so far';
+  $('[data-res-sub]').textContent=!n?'Answer a question above and its first fix appears here. The full list comes from our free health check.':weak.length?'Weakest areas first. These are starting points, based only on your answers.':n===10?'By your own answers you are in good shape. A second pair of eyes can still confirm it.':'Keep going to see the rest.';
   $('[data-fixes]').replaceChildren(...weak.map(k=>{const li=document.createElement('li'),t=document.createElement('b'),p=document.createElement('p');t.textContent=D.svc[k][0];p.textContent=D.fix[k];li.append(t,p);return li}));
   $('[data-send]').parentElement.hidden=!n};
  check.addEventListener('change',draw);$('[data-reset]').addEventListener('click',()=>{check.reset();draw()});
